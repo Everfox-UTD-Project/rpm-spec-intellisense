@@ -17,6 +17,31 @@
         "command": "rpm-spec-intellisense.helloWorld",
         "title": "Hello World"
       }
+    ],
+    "languages": [
+      {
+      "id": "rpm-spec",
+      "aliases": ["RPM Spec"],
+      "extensions": [".spec"],
+      "filenames": [".rpmmacros"],
+      "filenamePatterns": ["macros.*", "**/macros.d/*"],
+      "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rpm-spec",
+        "scopeName": "source.rpm-spec",
+        "path": "./syntaxes/rpm-spec.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.shell": "shellscript"
+        }
+      },
+      {
+        "language": "rpm-macros",
+        "scopeName": "source.rpm-macros",
+        "path": "./syntaxes/rpm-macros.tmLanguage.json"
+      }
     ]
   },
   "scripts": {
