@@ -20,12 +20,17 @@
     ],
     "languages": [
       {
-      "id": "rpm-spec",
-      "aliases": ["RPM Spec"],
-      "extensions": [".spec"],
-      "filenames": [".rpmmacros"],
-      "filenamePatterns": ["macros.*", "**/macros.d/*"],
-      "configuration": "./language-configuration.json"
+        "id": "rpm-spec",
+        "aliases": ["RPM Spec"],
+        "extensions": [".spec"],
+        "configuration": "./syntaxes/language-configuration.json"
+      },
+      {
+        "id": "rpm-macros",
+        "aliases": ["RPM Macros"],
+        "filenames": [".rpmmacros", "macros"],
+        "filenamePatterns": ["macros.*", "**/macros.d/*"],
+        "configuration": "./syntaxes/language-configuration.json"
       }
     ],
     "grammars": [
