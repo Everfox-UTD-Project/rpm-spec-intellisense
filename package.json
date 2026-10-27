@@ -47,7 +47,17 @@
         "scopeName": "source.rpm-macros",
         "path": "./syntaxes/rpm-macros.tmLanguage.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "RPM Spec IntelliSense",
+      "properties": {
+        "rpmSpec.macroSource": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to an RPM macro definition file."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

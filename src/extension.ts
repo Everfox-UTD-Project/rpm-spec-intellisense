@@ -1,20 +1,34 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import * as path from 'node:path';
 import { registerHover } from './hover';
 import { loadMacros } from './macros';
 import { registerDefinition } from './definition';
+
+// Get the macro source path from the extension configuration 
+function configuredSourcePath(): string {
+    const sourcePath = vscode.workspace
+        .getConfiguration('rpmSpec')
+        .get<string>('macroSource', '');
+
+    if (!path.isAbsolute(sourcePath)) {
+        throw new Error(
+            'Set rpmSpec.macroSource to an absolute macro file path.'
+        );
+    }
+
+    return sourcePath;
+}
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
 	context.subscriptions.push(registerHover(), registerDefinition());
 
-	// Load macro definitions from the demo file for now
-	const sourcePath = context.asAbsolutePath('examples/macros.demo');
-
+	// Load macro definitions from the configured source file (just one for now)
     try {
-        await loadMacros(sourcePath);
+		await loadMacros(configuredSourcePath());
     } catch (error) {
         console.error('Failed to load macro definitions:', error);
         void vscode.window.showWarningMessage(
@@ -31,7 +45,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 	// The commandId parameter must match the command field in package.json
 	const disposable = vscode.commands.registerCommand('rpmSpec.reloadMacros', async () => {
         try {
-            await loadMacros(sourcePath);
+			await loadMacros(configuredSourcePath());
             void vscode.window.showInformationMessage(
                 'RPM macro definitions reloaded.'
             );
