@@ -51,10 +51,13 @@
     "configuration": {
       "title": "RPM Spec IntelliSense",
       "properties": {
-        "rpmSpec.macroSource": {
-          "type": "string",
-          "default": "",
-          "description": "Absolute path to an RPM macro definition file."
+        "rpmSpec.macroSources": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Absolute paths to macro definition files, highest precedence first."
         }
       }
     }

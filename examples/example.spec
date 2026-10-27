@@ -3,11 +3,12 @@ Version:    1.0
 Release:    1%{?dist}
 Summary:    Hello World
 License:    MIT
-
+-
 # Hover over these: %{demo}
 %{_bindir}
 %{buildroot}
 %{custom_dir}
+%{override_only}
 
 # Intellisense: try typing %{cust then Ctrl+Space.
 

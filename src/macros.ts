@@ -7,18 +7,44 @@ export interface MacroDefinition {
     line: number;
 }
 
+// Shared collection of macro definitions, keyed by macro name
 export const definitions = new Map<string, MacroDefinition>();
 
-// Read and parse a source, then update the shared definitions.
-export async function loadMacros(filePath: string): Promise<void> {
-    const text = await readMacroSource(filePath);
-    const parsed = parseMacros(text, filePath);
+// Load sources in priority order, update the shared definitions, then return any inidvidual failures
+export async function loadMacros(filePaths: string[]): Promise<string[]> {
+    // Use a temporary map to accumulate definitions from all sources, preserving priority, 
+    // while leaving the shared definitions map unchanged until all sources have been processed.
+    const next = new Map<string, MacroDefinition>();
+    const failures: string[] = [];
 
+    for (const filePath of filePaths) {
+        try {
+            const text = await readMacroSource(filePath);
+            const parsed = parseMacros(text, filePath);
+
+            for (const [name, definition] of parsed) {
+                // Preserve definitions supplied by an earlier, higher-priority file
+                if (!next.has(name)) {
+                    next.set(name, definition);
+                }
+            }
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : String(error);
+
+            failures.push(`${filePath}: ${message}`);
+        }
+    }
+
+    // Replace the shared collection after all sources have been attempted
     definitions.clear();
 
-    for (const [name, definition] of parsed) {
+    for (const [name, definition] of next) {
         definitions.set(name, definition);
     }
+
+    return failures;
 }
 
 // Parse the given text for macro definitions and return a map of macro names to their definition.
@@ -29,7 +55,7 @@ export function parseMacros(text: string, sourcePath: string): Map<string, Macro
     const lines = text.split(/\r?\n/);
 
     for (const [index, line] of lines.entries()) {
-        // Group 1 is the macro name; group 2 is its body.
+        // Group 1 is the macro name; group 2 is its body
         const match = line.match(/^%([A-Za-z_]\w*)[ \t]+(.+)$/);
 
         if (!match) {
