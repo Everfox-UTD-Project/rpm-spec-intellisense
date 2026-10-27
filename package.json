@@ -57,7 +57,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Absolute paths to macro definition files, highest precedence first."
+          "description": "Paths to macro definition files, highest precedence first. Relative paths use the first workspace folder."        
         }
       }
     }

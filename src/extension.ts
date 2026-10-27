@@ -1,7 +1,5 @@
 // The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
-import * as path from 'node:path';
 import { registerHover } from './hover';
 import { loadMacros } from './macros';
 import { registerDefinition } from './definition';
@@ -13,11 +11,16 @@ function configuredSourcePaths(): string[] {
         .get<string[]>('macroSources', []);
 }
 
-// Shared macro definitions reload coordinator for startup, command, and settings changes.
+// Shared macro definitions reload coordinator for startup, command, and settings changes
 async function reloadConfiguredMacros(): Promise<void> {
     try {
-        const failures = await loadMacros(configuredSourcePaths());
+        // Integration layer passes the workspace path to the macro loader so that relative paths can be resolved
+        const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 
+        const failures = await loadMacros(
+            configuredSourcePaths(),
+            workspacePath
+        );
         if (failures.length > 0) {
             console.warn('Macro source failures:\n' + failures.join('\n'));
             void vscode.window.showWarningMessage(

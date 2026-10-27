@@ -1,6 +1,6 @@
 {
   "rpmSpec.macroSources": [
-    "/absolute/path/to/examples/macros.override",
-    "/absolute/path/to/examples/macros.demo"
+    "macros.override",
+    "macros.demo"
   ]
 }

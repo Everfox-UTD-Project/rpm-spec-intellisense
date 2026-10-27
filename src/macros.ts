@@ -1,5 +1,5 @@
 // Core Macro Management: Parse macro definitions from text
-import { readMacroSource } from './macroSources';
+import { readMacroSource, resolveMacroPath } from './macroSources';
 
 export interface MacroDefinition {
     body: string;
@@ -11,7 +11,7 @@ export interface MacroDefinition {
 export const definitions = new Map<string, MacroDefinition>();
 
 // Load sources in priority order, update the shared definitions, then return any inidvidual failures
-export async function loadMacros(filePaths: string[]): Promise<string[]> {
+export async function loadMacros(filePaths: string[], workspacePath?: string): Promise<string[]> {    
     // Use a temporary map to accumulate definitions from all sources, preserving priority, 
     // while leaving the shared definitions map unchanged until all sources have been processed.
     const next = new Map<string, MacroDefinition>();
@@ -19,8 +19,9 @@ export async function loadMacros(filePaths: string[]): Promise<string[]> {
 
     for (const filePath of filePaths) {
         try {
-            const text = await readMacroSource(filePath);
-            const parsed = parseMacros(text, filePath);
+            const resolvedPath = resolveMacroPath(filePath, workspacePath);
+            const text = await readMacroSource(resolvedPath);
+            const parsed = parseMacros(text, resolvedPath);
 
             for (const [name, definition] of parsed) {
                 // Preserve definitions supplied by an earlier, higher-priority file
