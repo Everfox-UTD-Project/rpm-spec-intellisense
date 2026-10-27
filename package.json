@@ -14,8 +14,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "rpm-spec-intellisense.helloWorld",
-        "title": "Hello World"
+        "command": "rpmSpec.reloadMacros",
+        "title": "RPM Spec: Reload Macros"
       }
     ],
     "languages": [
