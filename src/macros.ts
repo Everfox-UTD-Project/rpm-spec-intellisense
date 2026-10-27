@@ -1,13 +1,19 @@
 // Core Macro Management: Parse macro definitions from text
+import { readMacroSource } from './macroSources';
 
-// Sample definitions until we implement file loading
-const sampleSource = `
-%demo Hello from our extension
-%_bindir /usr/bin
-%custom_dir /opt/demo
-`;
+export const definitions = new Map<string, string>();
 
-export const definitions = parseMacros(sampleSource);
+// Read and parse a source, then update the shared definitions.
+export async function loadMacros(filePath: string): Promise<void> {
+    const text = await readMacroSource(filePath);
+    const parsed = parseMacros(text);
+
+    definitions.clear();
+
+    for (const [name, value] of parsed) {
+        definitions.set(name, value);
+    }
+}
 
 // Parse the given text for macro definitions and return a map of macro names to their values.
 // Expects lines in the format: %macro_name macro_value with one definition per line. 
