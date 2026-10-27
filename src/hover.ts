@@ -28,7 +28,14 @@ export function registerHover(): vscode.Disposable {
                 return undefined;
             }
 
-            return new vscode.Hover(`${name} = ${definition}`, range);
+            // Display the macro name, its definition, and the source file and line number where it was defined
+            const content = new vscode.MarkdownString();
+
+            content.appendText(name);
+            content.appendCodeblock(definition.body, 'text');
+            content.appendText(`${definition.source}:${definition.line}`);
+
+            return new vscode.Hover(content, range);
         }
     });
 }
