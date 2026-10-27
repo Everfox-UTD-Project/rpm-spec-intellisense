@@ -1,16 +1,10 @@
 import * as vscode from 'vscode';
-
-// Hardcoded macro definitions until file loading is implemented
-const definitions = new Map<string, string>([
-    ['demo', 'Hello from our extension'],
-    ['_bindir', '/usr/bin'],
-    ['custom_dir', '/opt/demo']
-]);
+import { definitions } from './macros';
 
 // Register the hover provider and return its cleanup handle
 export function registerHover(): vscode.Disposable {
     return vscode.languages.registerHoverProvider(['rpm-spec', 'rpm-macros'], {
-        // VS Code calls this method when it requests hover information.
+        // VS Code calls this method when it requests hover information
         provideHover(document, position) {
             const range = document.getWordRangeAtPosition(
                 position,
@@ -21,7 +15,7 @@ export function registerHover(): vscode.Disposable {
                 return undefined;
             }
 
-            // Remove "%{" from the beginning and "}" from the end.
+            // Remove "%{" from the beginning and "}" from the end
             const reference = document.getText(range);
             const name = reference
                 .replace(/^%\{\??/, '') // Remove "%{" or "%{?" from the beginning
@@ -29,7 +23,7 @@ export function registerHover(): vscode.Disposable {
 
             const definition = definitions.get(name);
 
-            // This is a macro reference, but we have no definition for it.
+            // This is a macro reference, but we have no definition for it
             if (definition === undefined) {
                 return undefined;
             }
