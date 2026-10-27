@@ -56,8 +56,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             );
         }
 	});
-
 	context.subscriptions.push(disposable);
+
+    // Watch for changes to the macro source setting and reload macros when it changes
+    context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration(async event => {
+        // VS Code reports all setting changes. Only respond to our source setting.
+        if (!event.affectsConfiguration('rpmSpec.macroSource')) {
+            return;
+        }
+
+        try {
+            await loadMacros(configuredSourcePath());
+            vscode.window.setStatusBarMessage('RPM macro definitions reloaded.', 3000);
+        } catch (error) {
+            console.error('Failed to reload macro definitions:', error);
+            void vscode.window.showWarningMessage(
+                'Could not load the configured macro file.'
+            );
+        }
+    })
+);
 }
 
 // This method is called when your extension is deactivated
