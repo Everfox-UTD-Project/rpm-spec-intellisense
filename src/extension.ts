@@ -3,11 +3,12 @@
 import * as vscode from 'vscode';
 import { registerHover } from './hover';
 import { loadMacros } from './macros';
+import { registerDefinition } from './definition';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-	context.subscriptions.push(registerHover());
+	context.subscriptions.push(registerHover(), registerDefinition());
 
 	// Load macro definitions from the demo file for now
 	const sourcePath = context.asAbsolutePath('examples/macros.demo');
