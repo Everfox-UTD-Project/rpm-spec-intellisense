@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { registerHover } from './hover';
 import { loadMacros } from './macros';
 import { registerDefinition } from './definition';
+import { registerCompletion } from './completion';
 
 // Get the macro source path from the extension configuration 
 function configuredSourcePaths(): string[] {
@@ -50,9 +51,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // Load macro definitions from the configured source files
     await reloadConfiguredMacros();
     
-    // Register hover and definition providers
-	context.subscriptions.push(registerHover(), registerDefinition());
-
+    // Register hover, definition, and completion providers
+    context.subscriptions.push(
+        registerHover(),
+        registerDefinition(),
+        registerCompletion()
+    );
     // Register reload command for users to manually reload macro definitions
 	context.subscriptions.push(
         vscode.commands.registerCommand('rpmSpec.reloadMacros', reloadConfiguredMacros

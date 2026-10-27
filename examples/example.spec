@@ -4,13 +4,20 @@ Release:    1%{?dist}
 Summary:    Hello World
 License:    MIT
 -
+
 # Hover over these: %{demo}
 %{_bindir}
 %{buildroot}
 %{custom_dir}
 %{override_only}
 
-# Intellisense: try typing %{cust then Ctrl+Space.
+# Intellisense
+# | is where to put cursor
+# Press Ctrl+Space to see suggestions. Tab to accept.
+%{|
+%{cust|
+%{?cust|}
+%{cust|om_dir}
 
 # Sections for context-aware completion
 %global my_macro testing
