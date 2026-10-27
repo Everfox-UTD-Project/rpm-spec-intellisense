@@ -3,6 +3,7 @@ import { readMacroSource, resolveMacroPath } from './macroSources';
 
 export interface MacroDefinition {
     body: string;
+    excerpt: string;
     source: string;
     line: number;
 }
@@ -66,8 +67,19 @@ export function parseMacros(text: string, sourcePath: string): Map<string, Macro
         const name = match[1];
         const body = match[2];
 
+        // Include consecutive comment lines directly above the definition
+        let excerptStart = index;
+        while (
+            excerptStart > 0 &&
+            /^[ \t]*#/.test(lines[excerptStart - 1])
+        ) {
+            excerptStart--;
+        }
+        const excerpt = lines.slice(excerptStart, index + 1).join('\n');
+
         definitions.set(name, {
             body: body,
+            excerpt: excerpt,
             source: sourcePath,
             line: index + 1
         });

@@ -28,12 +28,11 @@ export function registerHover(): vscode.Disposable {
                 return undefined;
             }
 
-            // Display the macro name, its definition, and the source file and line number where it was defined
+            // Display the code excerpt and the source file and line number in the hover tooltip
             const content = new vscode.MarkdownString();
 
-            content.appendText(name);
-            content.appendCodeblock(definition.body, 'text');
             content.appendText(`${definition.source}:${definition.line}`);
+            content.appendCodeblock(definition.excerpt, 'rpm-macros');
 
             return new vscode.Hover(content, range);
         }

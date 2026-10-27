@@ -1,4 +1,5 @@
 %demo Hello from a macro file
 %_bindir /usr/bin
 %buildroot /tmp/rpm-demo-buildroot
+# This is a comment for %custom_dir
 %custom_dir /opt/demo
