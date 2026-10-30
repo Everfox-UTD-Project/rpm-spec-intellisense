@@ -1,71 +1,98 @@
-# rpm-spec-intellisense README
+# RPM Spec IntelliSense
 
-This is the README for your extension "rpm-spec-intellisense". After writing up a brief description, we recommend including the following sections.
+## Setup and debugging
 
-## Features
+1. Open the repository root in VS Code. Use a VS Code version compatible with `engines.vscode` in `package.json` (currently `^1.140.0`), with Node.js and npm installed.
+2. Run `npm ci` to install dependencies.
+3. Press **F5** using the **Run Extension** configuration. Alternatively, select it in Run and Debug and click the play button.
+4. A second VS Code window, the **Extension Development Host**, opens with `examples/` as its workspace. This is where our extension runs.
+5. Open `example.spec` in that second window and confirm the language mode is **RPM Spec** (appears in bottom right).
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+The launch task runs `npm run watch`, compiling initially and recompiling saved TypeScript changes. Restart the debug session after changing extension code or manifest contributions. If it still runs old code, close the Development Host and launch again.
 
-For example if there is an image subfolder under your extension project workspace:
+The root `.vscode/` configures development/debugging. `examples/.vscode/settings.json` configures the demo workspace.
 
-\!\[feature X\]\(images/feature-x.png\)
+## What works
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+- .spec and macro file syntax highlighting
+- Hover on `%{name}` and `%{?name}` showing the loaded macro body, source file, and line
+- Go to Definition for those references
+- Basic macro-name completion inside `%{...}` and `%{?...}`, including partial names and closing-brace handling
+- Multiple explicitly configured macro files, with absolute or workspace-relative paths
+- Loading at activation, manual reload, and automatic reload when the source setting changes
+- Skipping inaccessible sources while loading the remaining files; an empty result clears the previous definitions
 
-## Requirements
+## Source settings
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+The demo workspace already contains:
 
-## Extension Settings
+```json
+{
+  "rpmSpec.macroSources": [
+    "macros.override",
+    "macros.demo"
+  ]
+}
+```
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+Relative paths use the open workspace folder (or first folder in multi-root workspaces). In the Development Host this is `examples/`. Absolute paths also work without a workspace.
 
-For example:
+Earlier files have higher priority. Within a file, the last definition of a name wins. The parser currently supports only simple one-line definitions such as:
 
-This extension contributes the following settings:
+```spec
+%custom_dir /opt/demo
+```
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+To change the list through the Settings UI, use the **Workspace** tab in the Development Host and search for `rpmSpec.macroSources`. The demo sets this value in the workspace `settings.json`, so it overrides the User value unless that workspace entry is removed.
 
-## Known Issues
+Saving a macro file does **not** reload it automatically. Run **RPM Spec: Reload Macros** from the Command Palette. Source-setting changes reload automatically. Success appears briefly in the status bar; failures show a warning with details in the debugging window's Debug Console.
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+## Where code belongs
 
-## Release Notes
+| Layer | File | Responsibility |
+| --- | --- | --- |
+| Integration | `src/extension.ts` | Activation, settings, provider/command registration, reload coordination, notifications |
+| Integration | `src/hover.ts` | Recognize hovered references and format VS Code hover results |
+| Integration | `src/definition.ts` | Turn reference lookups into VS Code navigation locations |
+| Integration | `src/completion.ts` | Identify basic completion context and create VS Code suggestions |
+| Core | `src/macros.ts` | Parse definitions, maintain the shared collection, and apply source precedence |
+| Core | `src/macroSources.ts` | Resolve source paths and read files |
+| Integration | `syntaxes/`, `package.json` | Declare grammars, language configuration, settings, and commands |
 
-Users appreciate release notes as you update your extension.
+Core does not import `vscode`.
 
-### 1.0.0
+## Remaining work
 
-Initial release of ...
+### Must haves
 
-### 1.0.1
+- Extend parsing beyond simple `%name body`
+  - multi-line definitions using `\`
+  -  macros with parameters like `%greet() Hello %1`
+  - we should ask sponsors for some sample .spec and macro files as examples of what would like to see work
+- Support additional macro-reference forms in hover and navigation
+  e.g., `%demo`, `%{?demo:text}`, and `%{!?demo:text}`
+- UC1: Review highlighting coverage and extend grammars to cover missing constructs. Also add relevant test files.
+  - [Official RPM spec docs](https://rpm.org/docs/latest/manual/spec.html)
+  - [RPM's parser](https://github.com/rpm-software-management/rpm/blob/master/build/parseSpec.cc)
+  - [Vim's RPM spec highlighting](https://github.com/vim/vim/blob/master/runtime/syntax/spec.vim)
+  - can also check other RPM spec extension implementations
+- UC2: unknown macro hover "definition not found" message
+- UC3: context-aware section/tag/directive completion
+- UC4: indicate invalid/inaccessible paths in the Settings UI
+- UC5: source discovery and ordering for workspace files, project-specific files, system RPM directories, and custom paths. Currently every source is an explicitly listed file; directories and glob patterns are not supported.
+- how to handle overlapping reloads? -> Ensure the latest reload request wins; discard older results and notifications
+  - e.g.,  
+    A starts  
+    B starts → A is now outdated  
+    A finishes → discard A’s result  
+    B finishes → publish B’s result  
 
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+### Nice to haves
+- probably should add some tests
+- path expansion (tilde, workspace folder, env variable expansion)
+- trigger reload when any macro source files change
+- Hover and navigation should show all possible definitions if more than one
+- multi-root workspaces
+- analyze macro definitions in the open spec file
+  - include local `%define`/`%global` declarations in hover, navigation, and completion, including unsaved edits
+  - how to handle definitions inside conditional blocks? probably just show all

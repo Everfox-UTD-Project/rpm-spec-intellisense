@@ -14,18 +14,23 @@
   "contributes": {
     "commands": [
       {
-        "command": "rpm-spec-intellisense.helloWorld",
-        "title": "Hello World"
+        "command": "rpmSpec.reloadMacros",
+        "title": "RPM Spec: Reload Macros"
       }
     ],
     "languages": [
       {
-      "id": "rpm-spec",
-      "aliases": ["RPM Spec"],
-      "extensions": [".spec"],
-      "filenames": [".rpmmacros"],
-      "filenamePatterns": ["macros.*", "**/macros.d/*"],
-      "configuration": "./language-configuration.json"
+        "id": "rpm-spec",
+        "aliases": ["RPM Spec"],
+        "extensions": [".spec"],
+        "configuration": "./syntaxes/language-configuration.json"
+      },
+      {
+        "id": "rpm-macros",
+        "aliases": ["RPM Macros"],
+        "filenames": [".rpmmacros", "macros"],
+        "filenamePatterns": ["macros.*", "**/macros.d/*"],
+        "configuration": "./syntaxes/language-configuration.json"
       }
     ],
     "grammars": [
@@ -42,7 +47,20 @@
         "scopeName": "source.rpm-macros",
         "path": "./syntaxes/rpm-macros.tmLanguage.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "RPM Spec IntelliSense",
+      "properties": {
+        "rpmSpec.macroSources": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Paths to macro definition files, highest precedence first. Relative paths use the first workspace folder."        
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

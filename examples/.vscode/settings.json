@@ -1,0 +1,6 @@
+{
+  "rpmSpec.macroSources": [
+    "macros.override",
+    "macros.demo"
+  ]
+}
