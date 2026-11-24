@@ -34,7 +34,7 @@ export function registerCompletion(): vscode.Disposable {
                 // We supply relevant candidates; VS Code filters and ranks them against the typed text
                 const items: vscode.CompletionItem[] = [];
 
-                for (const [name, definition] of definitions) {
+                for (const [name, [definition]] of definitions) {
                     const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable);
 
                     item.range = range;

@@ -2,5 +2,8 @@
   "rpmSpec.macroSources": [
     "macros.override",
     "macros.demo"
-  ]
+  ],
+  "files.associations": {
+    "macros.*": "rpm-macros"
+  }
 }
