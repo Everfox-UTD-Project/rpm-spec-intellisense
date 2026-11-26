@@ -259,9 +259,12 @@ export function errorMessage(error: unknown): string {
 // TEMPORARY (Phase 1 only): keeps the current extension.ts compiling and working.
 // Person 4 deletes this function in Phase 2 when extension.ts switches to
 // collectSourceFiles + buildMacroTable + LatestOnly.
-// It still has the overlapping-reload problem; that is fixed in Phase 2.
 // ---------------------------------------------------------------------------
-export async function loadMacros(filePaths: string[], workspacePath?: string): Promise<string[]> {
+let latestReload = 0;
+
+// Undefined means a newer reload started, so the caller should not show a notification.
+export async function loadMacros(filePaths: string[], workspacePath?: string): Promise<string[] | undefined> {
+    const reload = ++latestReload;
     const files: SourceFile[] = [];
     const failures: string[] = [];
 
@@ -278,6 +281,12 @@ export async function loadMacros(filePaths: string[], workspacePath?: string): P
     }
 
     const result = await buildMacroTable(files);
+
+    // Only the latest request can replace definitions or report failures.
+    if (reload !== latestReload) {
+        return undefined;
+    }
+
     replaceDefinitions(result.table);
 
     return [...failures, ...result.failures.map(failure => failure.message)];
