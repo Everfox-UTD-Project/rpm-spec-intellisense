@@ -1,4 +1,3 @@
-// The module 'vscode' contains the VS Code extensibility API
 import * as vscode from 'vscode';
 import { registerHover } from './hover';
 import { loadMacros } from './macros';
@@ -45,9 +44,6 @@ async function reloadConfiguredMacros(): Promise<void> {
 // Your extension is activated the very first time the command is executed
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     // Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "rpm-spec-intellisense" is now active!');
-
     // Load macro definitions from the configured source files
     await reloadConfiguredMacros();
     

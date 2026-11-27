@@ -19,7 +19,7 @@ export function registerDefinition(): vscode.Disposable {
                 .replace(/^%\{\??/, '')
                 .replace(/\}$/, '');
 
-            const definition = definitions.get(name);
+            const definition = definitions.get(name)?.[0];
 
             if (!definition) {
                 return undefined;

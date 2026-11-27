@@ -1,14 +1,32 @@
 {
   "name": "rpm-spec-intellisense",
-  "displayName": "rpm-spec-intellisense",
-  "description": "",
-  "version": "0.0.1",
+  "displayName": "RPM Spec IntelliSense",
+  "description": "Syntax highlighting, macro hover, go to definition and completion for RPM spec and macro files",
+  "version": "0.1.0",
+  "publisher": "NEEDED",
+  "license": "NEEDED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Everfox-UTD-Project/rpm-spec-intellisense.git"
+  },
   "engines": {
     "vscode": "^1.140.0"
   },
   "categories": [
-    "Other"
+    "Programming Languages"
   ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In untrusted workspaces, macro source paths from the workspace settings are ignored.",
+      "restrictedConfigurations": [
+        "rpmSpec.macroSources"
+      ]
+    }
+  },
   "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
@@ -16,6 +34,10 @@
       {
         "command": "rpmSpec.reloadMacros",
         "title": "RPM Spec: Reload Macros"
+      },
+      {
+        "command": "rpmSpec.showLog",
+        "title": "RPM Spec: Show Log"
       }
     ],
     "languages": [
@@ -29,7 +51,7 @@
         "id": "rpm-macros",
         "aliases": ["RPM Macros"],
         "filenames": [".rpmmacros", "macros"],
-        "filenamePatterns": ["macros.*", "**/macros.d/*"],
+        "filenamePatterns": ["**/macros.d/*", "**/rpm/macros.*"],
         "configuration": "./syntaxes/language-configuration.json"
       }
     ],
@@ -57,7 +79,28 @@
           "items": {
             "type": "string"
           },
-          "description": "Paths to macro definition files, highest precedence first. Relative paths use the first workspace folder."        
+          "scope": "resource",
+          "markdownDescription": "Macro files to load, highest precedence first. Each entry can be a file, a directory (loads its `macros.*` files) or a wildcard in the file name such as `/etc/rpm/macros.*`. Relative paths use the workspace folder. Supports `~`, `${workspaceFolder}`, `${userHome}` and `${env:NAME}`."
+        },
+        "rpmSpec.workspaceFirst": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Give macro files found in the workspace (`.rpmmacros`, `macros.*`) priority over system macro files. Entries in `#rpmSpec.macroSources#` always come first."
+        },
+        "rpmSpec.systemMacros": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Load the system RPM macro files (`/usr/lib/rpm/macros`, `/usr/lib/rpm/macros.d/`, `/etc/rpm/`, `~/.rpmmacros`). Has no effect on Windows."
+        },
+        "rpmSpec.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show macro definitions when hovering over a macro reference."
+        },
+        "rpmSpec.hover.showNotFound": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a hover for macros whose definition cannot be found."
         }
       }
     }
@@ -68,17 +111,23 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "test:unit": "mocha --ui tdd \"out/test/core/**/*.test.js\"",
+    "test:grammar": "vscode-tmgrammar-test \"test/grammar/**/*.test.spec\" -g syntaxes/rpm-spec.tmLanguage.json",
+    "package": "vsce package"
   },
   "devDependencies": {
     "@types/vscode": "^1.140.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
+    "@vscode/vsce": "^3.0.0",
+    "mocha": "^11.8.0",
     "typescript-eslint": "^8.61.1",
     "eslint": "^10.5.0",
     "typescript": "^6.0.3",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "@vscode/test-electron": "^3.0.0",
+    "vscode-tmgrammar-test": "^0.1.3"
   },
   "overrides": {
     "diff": "^8.0.4",
