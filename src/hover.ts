@@ -22,15 +22,16 @@ export function registerHover(): vscode.Disposable {
                 .replace(/\}$/, '');    // Remove "}" from the end
 
             const definition = definitions.get(name)?.[0];
+            const definition = definitions.get(name);
+            const content = new vscode.MarkdownString();
 
             // This is a macro reference, but we have no definition for it
             if (definition === undefined) {
-                return undefined;
+                content.appendText(`Definition not found for ${reference}.`);
+                return new vscode.Hover(content, range);
             }
 
             // Display the code excerpt and the source file and line number in the hover tooltip
-            const content = new vscode.MarkdownString();
-
             content.appendText(`${definition.source}:${definition.line}`);
             content.appendCodeblock(definition.excerpt, 'rpm-macros');
 
