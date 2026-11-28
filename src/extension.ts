@@ -3,6 +3,9 @@ import { registerHover } from './hover';
 import { loadMacros } from './macros';
 import { registerDefinition } from './definition';
 import { registerCompletion } from './completion';
+import { registerMacroFileWatchers } from './macroWatchers';
+
+let activeWatchers: vscode.Disposable[] = [];
 
 // Get the macro source path from the extension configuration 
 function configuredSourcePaths(): string[] {
@@ -40,12 +43,29 @@ async function reloadConfiguredMacros(): Promise<void> {
     }
 }
 
+// Recreate file watchers whenever the configured macro source list changes
+async function refreshMacroWatchers(context: vscode.ExtensionContext): Promise<void> {
+    for (const disposable of activeWatchers) {
+        disposable.dispose();
+    }
+    activeWatchers = [];
+
+    const workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    activeWatchers = await registerMacroFileWatchers(
+        context,
+        configuredSourcePaths(),
+        'rpmSpec.reloadMacros',
+        { workspacePath }
+    );
+}
+
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     // Use the console to output diagnostic information (console.log) and errors (console.error)
     // Load macro definitions from the configured source files
     await reloadConfiguredMacros();
+    await refreshMacroWatchers(context);
     
     // Register hover, definition, and completion providers
     context.subscriptions.push(
@@ -63,6 +83,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         vscode.workspace.onDidChangeConfiguration(async event => {
             if (event.affectsConfiguration('rpmSpec.macroSources')) {
                 await reloadConfiguredMacros();
+                await refreshMacroWatchers(context);
             }
         })
     );
