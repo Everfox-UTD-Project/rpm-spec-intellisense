@@ -22,7 +22,6 @@ export function registerHover(): vscode.Disposable {
                 .replace(/\}$/, '');    // Remove "}" from the end
 
             const definition = definitions.get(name)?.[0];
-            const definition = definitions.get(name);
             const content = new vscode.MarkdownString();
 
             // This is a macro reference, but we have no definition for it
