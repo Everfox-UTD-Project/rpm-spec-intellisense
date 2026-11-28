@@ -1,35 +1,26 @@
 import * as vscode from 'vscode';
-import { definitions } from './macros';
+import { findReferenceAt } from './references';
+import { allDefinitions, definitionUri } from './lookup';
 
 // Register navigation from macro references to their definitions.
 // Allows users to Ctrl/Cmd+Click or F12 on a macro reference to jump to its definition.
 export function registerDefinition(): vscode.Disposable {
     return vscode.languages.registerDefinitionProvider(['rpm-spec', 'rpm-macros'], {
         provideDefinition(document, position) {
-            const range = document.getWordRangeAtPosition(
-                position,
-                /%\{\??[A-Za-z_]\w*\}/
-            );
+            const reference = findReferenceAt(document.lineAt(position).text, position.character);
 
-            if (!range) {
+            if (!reference) {
                 return undefined;
             }
 
-            const name = document.getText(range)
-                .replace(/^%\{\??/, '')
-                .replace(/\}$/, '');
-
-            const definition = definitions.get(name)?.[0];
-
-            if (!definition) {
-                return undefined;
-            }
-
-            // Our Core layer stores one-based lines; VS Code positions are zero-based.
-            return new vscode.Location(
-                vscode.Uri.file(definition.source),
-                new vscode.Position(definition.line - 1, 0)
-            );
+            // Built-in macros have no file to open
+            return allDefinitions(document, reference.name)
+                .filter(definition => definition.origin !== 'builtin')
+                // Our Core layer stores one-based lines; VS Code positions are zero-based.
+                .map(definition => new vscode.Location(
+                    definitionUri(definition),
+                    new vscode.Position(definition.line - 1, 0)
+                ));
         }
     });
 }
