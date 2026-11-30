@@ -15,6 +15,13 @@ suite('findReferences', () => {
         assert.deepStrictEqual(findReferences('%%{demo} %install %files %if'), []);
     });
 
+    test('skips directives in braces but not other keywords', () => {
+        assert.deepStrictEqual(
+            findReferences('%{dnl %{demo}} %{license}').map(reference => reference.name),
+            ['demo', 'license']
+        );
+    });
+
     test('picks the innermost reference', () => {
         const line = '%{?demo:%{other}}';
 
