@@ -5,6 +5,7 @@ import { registerCompletion } from './completion';
 import { registerMacroFileWatchers } from './macroWatchers';
 import { ConfiguredSource, configuredSources, orderWorkspaceFiles, SourceOptions } from './macroSources';
 import { reloadDefinitions } from './reload';
+import { Log, reportReload, reportReloadError } from './report';
 
 // Settings that decide which macro files are loaded, and in which order
 const SOURCE_SETTINGS = ['rpmSpec.macroSources', 'rpmSpec.workspaceFirst', 'rpmSpec.systemMacros'];
@@ -48,32 +49,17 @@ async function sourceOptions(): Promise<SourceOptions> {
 }
 
 // Shared macro definitions reload coordinator for startup, command, and settings changes
-async function reloadConfiguredMacros(): Promise<void> {
+async function reloadConfiguredMacros(log: Log): Promise<void> {
     try {
         const failures = await reloadDefinitions(sourceOptions);
 
-        // A newer reload has started and will report its own result
-        if (failures === undefined) {
-            return;
-        }
-
-        if (failures.length > 0) {
-            console.warn('Macro source failures:\n'
-                + failures.map(failure => `${failure.entry}: ${failure.message}`).join('\n'));
-            void vscode.window.showWarningMessage(
-                `${failures.length} macro source(s) could not be loaded. See the Debug Console.`
-            );
-        } else {
-            vscode.window.setStatusBarMessage(
-                'RPM macro definitions reloaded.',
-                3000
-            );
+        // Undefined means a newer reload has started and will report its own result.
+        // The warnings stay open until dismissed, so do not wait for them.
+        if (failures !== undefined) {
+            void reportReload(log, failures);
         }
     } catch (error) {
-        console.error('Failed to reload macro definitions:', error);
-        void vscode.window.showWarningMessage(
-            'Could not reload macro definitions.'
-        );
+        void reportReloadError(log, error);
     }
 }
 
@@ -96,19 +82,23 @@ async function refreshMacroWatchers(context: vscode.ExtensionContext): Promise<v
 
 // This method is called when your extension is activated
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
+    const log = vscode.window.createOutputChannel('RPM Spec');
+
     const reloadSources = async () => {
-        await reloadConfiguredMacros();
+        await reloadConfiguredMacros(log);
         await refreshMacroWatchers(context);
     };
 
     // Register everything before the first load, so that features are available
     // and no change is missed while macro files are still being read
     context.subscriptions.push(
+        log,
         registerHover(),
         registerDefinition(),
         registerCompletion(),
         // Let users reload macro definitions manually
-        vscode.commands.registerCommand('rpmSpec.reloadMacros', reloadConfiguredMacros),
+        vscode.commands.registerCommand('rpmSpec.reloadMacros', () => reloadConfiguredMacros(log)),
+        vscode.commands.registerCommand('rpmSpec.showLog', () => log.show()),
         // Reload when anything that decides the macro sources changes
         vscode.workspace.onDidChangeConfiguration(async event => {
             if (SOURCE_SETTINGS.some(setting => event.affectsConfiguration(setting))) {
