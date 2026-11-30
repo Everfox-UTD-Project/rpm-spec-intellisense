@@ -111,8 +111,50 @@ export async function expandSourceEntry(entry: string, context: PathContext = {}
     return [resolved];
 }
 
+export interface ConfiguredSource {
+    entry: string;
+    // Folder that relative entries and ${workspaceFolder} refer to
+    workspacePath?: string;
+}
+
+// The values a setting has at each level, as reported by VS Code. The types are
+// unknown because settings files can contain anything.
+export interface SettingLevels {
+    defaultValue?: unknown;
+    globalValue?: unknown;
+    workspaceValue?: unknown;
+    workspaceFolderValue?: unknown;
+}
+
+// The macroSources entries that apply to one workspace folder. Values from the
+// workspace itself are ignored unless it is trusted.
+export function configuredSources(
+    levels: SettingLevels,
+    trusted: boolean,
+    workspacePath?: string
+): ConfiguredSource[] {
+    const value = (trusted ? levels.workspaceFolderValue ?? levels.workspaceValue : undefined)
+        ?? levels.globalValue
+        ?? levels.defaultValue
+        ?? [];
+
+    // Accept a single value in place of a list. Entries that are not strings are
+    // kept as text, so that they are reported as missing files.
+    const entries: unknown[] = Array.isArray(value) ? value : [value];
+
+    return entries.map(entry => ({ entry: String(entry), workspacePath }));
+}
+
+// Sort one folder's macro files by priority: .rpmmacros files first, then macros.*
+// files with later names first, as in a macro directory.
+export function orderWorkspaceFiles(files: string[]): string[] {
+    const rank = (file: string) => path.basename(file) === '.rpmmacros' ? 0 : 1;
+
+    return [...files].sort((a, b) => rank(a) - rank(b) || (a < b ? 1 : a > b ? -1 : 0));
+}
+
 export interface SourceOptions {
-    configured: { entry: string; workspacePath?: string }[];
+    configured: ConfiguredSource[];
     workspaceFiles: string[];
     workspaceFirst: boolean;
     systemMacros: boolean;
@@ -129,7 +171,12 @@ export async function collectSourceFiles(options: SourceOptions): Promise<{ file
             const files = await expandSourceEntry(entry, { workspacePath, homeDir: options.homeDir, env: options.env });
             configured.push(...files.map(file => ({ path: file, entry })));
         } catch (error) {
-            failures.push({ entry, message: error instanceof Error ? error.message : String(error) });
+            const message = error instanceof Error ? error.message : String(error);
+
+            // The same entry can apply to several workspace folders; report it once
+            if (!failures.some(failure => failure.entry === entry && failure.message === message)) {
+                failures.push({ entry, message });
+            }
         }
     }
 

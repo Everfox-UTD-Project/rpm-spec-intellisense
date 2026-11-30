@@ -15,8 +15,8 @@ export async function registerMacroFileWatchers(
         let expandedPaths: string[];
         try {
             expandedPaths = await expandSourceEntry(rawPath, pathContext);
-        } catch (error) {
-            console.warn(`Skipping macro watcher for "${rawPath}":`, error);
+        } catch {
+            // The reload reports sources that cannot be resolved
             continue;
         }
 
