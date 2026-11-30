@@ -1,4 +1,4 @@
-import { NON_MACRO_KEYWORDS } from './specKeywords';
+import { DIRECTIVES, NON_MACRO_KEYWORDS } from './specKeywords';
 
 export interface MacroReference {
     name: string;
@@ -8,6 +8,10 @@ export interface MacroReference {
 
 // %% (an escaped percent sign), %{flags name ...}, or %flags name
 const REFERENCE = /%%|%\{([!?]*)([A-Za-z_]\w*)|%([!?]*)([A-Za-z_]\w*)/g;
+
+// Directives are never macros, even in braces, e.g. %{dnl comment}. Other keywords can be:
+// %{license} is the value of the License tag.
+const DIRECTIVE_NAMES = new Set(DIRECTIVES.map(directive => directive.name));
 
 // Every macro reference in the line, including references nested inside others
 export function findReferences(line: string): MacroReference[] {
@@ -21,6 +25,10 @@ export function findReferences(line: string): MacroReference[] {
         }
 
         if (match[2] !== undefined) {
+            if (DIRECTIVE_NAMES.has(match[2])) {
+                continue;
+            }
+
             const close = findClose(line, start + 1);
             const end = close < 0 ? start + match[0].length : close + 1;
 

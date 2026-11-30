@@ -59,26 +59,33 @@ export function definitionUri(definition: MacroDefinition): vscode.Uri {
         : vscode.Uri.file(definition.source);
 }
 
+function fileAndLine(definition: MacroDefinition): string {
+    return `${vscode.workspace.asRelativePath(definitionUri(definition))}:${definition.line}`;
+}
+
 // Plain-text description of where a definition came from
 export function sourceLabel(definition: MacroDefinition): string {
     switch (definition.origin) {
         case 'builtin':
             return 'built-in RPM macro';
-        case 'spec':
-            return `this file, line ${definition.line}`;
         case 'tag':
-            return `this file, line ${definition.line} (preamble tag)`;
+            return `${fileAndLine(definition)} (preamble tag)`;
         default:
-            return `${vscode.workspace.asRelativePath(definition.source)}:${definition.line}`;
+            return fileAndLine(definition);
     }
 }
 
 // Markdown description with a link that opens the definition
 export function sourceLink(definition: MacroDefinition): string {
     if (definition.origin === 'builtin') {
-        return '_built-in RPM macro (typical value; your system may differ)_';
+        return definition.body
+            ? '_built-in RPM macro (typical value; your system may differ)_'
+            : '_built-in RPM macro_';
     }
 
     const target = definitionUri(definition).with({ fragment: `L${definition.line}` });
-    return `[${sourceLabel(definition)}](${target.toString()})`;
+    // File names may contain characters that mean something in Markdown
+    const label = sourceLabel(definition).replace(/[\\`*_{}[\]<>]/g, '\\$&');
+
+    return `[${label}](${target.toString()})`;
 }
