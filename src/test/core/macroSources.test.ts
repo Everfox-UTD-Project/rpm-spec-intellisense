@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { collectSourceFiles, expandPathVariables, expandSourceEntry } from '../../macroSources';
+import { collectSourceFiles, configuredSources, expandPathVariables, expandSourceEntry, orderWorkspaceFiles } from '../../macroSources';
 
 suite('expandPathVariables', () => {
     const context = { workspacePath: '/ws', homeDir: '/home/me', env: { RPM_DIR: '/opt/rpm' } };
@@ -69,5 +69,72 @@ suite('expandSourceEntry and collectSourceFiles', () => {
         assert.deepStrictEqual(result.files.map(file => path.basename(file.path)), ['macros.top', 'macros.a']);
         assert.strictEqual(result.files[0].entry, 'macros.top');
         assert.deepStrictEqual(result.failures.map(failure => failure.entry), ['missing']);
+    });
+
+    test('resolves the same relative entry against several folders', async () => {
+        const result = await collectSourceFiles({
+            configured: [
+                { entry: 'macros.top', workspacePath: root },
+                { entry: 'macros.top', workspacePath: path.join(root, 'macros.d') }
+            ],
+            workspaceFiles: [],
+            workspaceFirst: true,
+            systemMacros: false
+        });
+
+        assert.deepStrictEqual(result.files.map(file => file.path), [path.join(root, 'macros.top')]);
+        assert.strictEqual(result.failures.length, 1);
+    });
+
+    test('reports a failure shared by several folders once', async () => {
+        const entry = path.join(root, 'missing');
+        const result = await collectSourceFiles({
+            configured: [{ entry, workspacePath: root }, { entry, workspacePath: path.join(root, 'macros.d') }],
+            workspaceFiles: [],
+            workspaceFirst: true,
+            systemMacros: false
+        });
+
+        assert.strictEqual(result.failures.length, 1);
+    });
+});
+
+suite('configuredSources', () => {
+    const levels = {
+        defaultValue: [],
+        globalValue: ['user'],
+        workspaceValue: ['workspace'],
+        workspaceFolderValue: ['folder']
+    };
+
+    function entries(...args: Parameters<typeof configuredSources>): string[] {
+        return configuredSources(...args).map(source => source.entry);
+    }
+
+    test('the most specific level wins', () => {
+        assert.deepStrictEqual(configuredSources(levels, true, '/ws'), [{ entry: 'folder', workspacePath: '/ws' }]);
+        assert.deepStrictEqual(entries({ ...levels, workspaceFolderValue: undefined }, true), ['workspace']);
+        assert.deepStrictEqual(entries({ ...levels, workspaceFolderValue: [] }, true), []);
+        assert.deepStrictEqual(entries({ defaultValue: [] }, true), []);
+    });
+
+    test('untrusted workspaces use the user settings only', () => {
+        assert.deepStrictEqual(entries(levels, false), ['user']);
+        assert.deepStrictEqual(entries({ ...levels, globalValue: undefined }, false), []);
+    });
+
+    test('malformed values do not throw', () => {
+        assert.deepStrictEqual(entries({ workspaceValue: 'macros.demo' }, true), ['macros.demo']);
+        assert.deepStrictEqual(entries({ workspaceValue: [1, null] }, true), ['1', 'null']);
+        assert.deepStrictEqual(entries({ workspaceValue: null }, true), []);
+    });
+});
+
+suite('orderWorkspaceFiles', () => {
+    test('puts .rpmmacros first, then later names', () => {
+        assert.deepStrictEqual(
+            orderWorkspaceFiles(['/ws/macros.a', '/ws/sub/.rpmmacros', '/ws/macros.b']),
+            ['/ws/sub/.rpmmacros', '/ws/macros.b', '/ws/macros.a']
+        );
     });
 });

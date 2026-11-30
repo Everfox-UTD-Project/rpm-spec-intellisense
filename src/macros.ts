@@ -1,5 +1,4 @@
 import { readMacroSource, SourceFailure, SourceFile } from './macroSources';
-import * as nodePath from 'node:path';
 import { sectionHeader } from './specKeywords';
 
 // Where a definition came from:
@@ -253,41 +252,4 @@ function parseTagMacros(lines: string[], sourcePath: string): MacroDefinition[] 
 
 export function errorMessage(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
-}
-
-// ---------------------------------------------------------------------------
-// TEMPORARY (Phase 1 only): keeps the current extension.ts compiling and working.
-// Person 4 deletes this function in Phase 2 when extension.ts switches to
-// collectSourceFiles + buildMacroTable + LatestOnly.
-// ---------------------------------------------------------------------------
-let latestReload = 0;
-
-// Undefined means a newer reload started, so the caller should not show a notification.
-export async function loadMacros(filePaths: string[], workspacePath?: string): Promise<string[] | undefined> {
-    const reload = ++latestReload;
-    const files: SourceFile[] = [];
-    const failures: string[] = [];
-
-    for (const entry of filePaths) {
-        if (!entry.trim()) {
-            failures.push(`${entry}: Macro source paths must not be empty.`);
-        } else if (nodePath.isAbsolute(entry)) {
-            files.push({ path: entry, entry });
-        } else if (workspacePath) {
-            files.push({ path: nodePath.resolve(workspacePath, entry), entry });
-        } else {
-            failures.push(`${entry}: Relative macro source paths require an open workspace folder.`);
-        }
-    }
-
-    const result = await buildMacroTable(files);
-
-    // Only the latest request can replace definitions or report failures.
-    if (reload !== latestReload) {
-        return undefined;
-    }
-
-    replaceDefinitions(result.table);
-
-    return [...failures, ...result.failures.map(failure => failure.message)];
 }

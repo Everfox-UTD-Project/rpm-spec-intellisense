@@ -39,7 +39,9 @@ export function registerCompletion(): vscode.Disposable {
 
                     item.range = range;
                     item.insertText = name + (line[end] === '}' ? '' : '}');
-                    item.detail = `${definition.source}:${definition.line}`;
+                    item.detail = definition.origin === 'builtin'
+                        ? 'built-in'
+                        : `${definition.source}:${definition.line}`;
                     item.documentation = new vscode.MarkdownString()
                         .appendCodeblock(definition.body, 'text');
 

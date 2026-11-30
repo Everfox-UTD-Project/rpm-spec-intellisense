@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import { addToTable, definitions, MacroDefinition, MacroTable, parseSpecDefinitions } from './macros';
-import { builtinDefinitions } from './builtins';
 import { MacroLookup } from './expand';
 
 // Definitions from the open spec file, re-parsed only when the document changes.
@@ -26,12 +25,11 @@ function documentDefinitions(document: vscode.TextDocument): MacroTable {
 }
 
 // Every definition of a name, highest priority first:
-// the open spec file, then the loaded macro files, then the built-in table
+// the open spec file, then the loaded table (macro files, then built-ins)
 export function allDefinitions(document: vscode.TextDocument, name: string): MacroDefinition[] {
     return [
         ...(documentDefinitions(document).get(name) ?? []),
-        ...(definitions.get(name) ?? []),
-        ...(builtinDefinitions.get(name) ?? [])
+        ...(definitions.get(name) ?? [])
     ];
 }
 
@@ -39,7 +37,7 @@ export function allDefinitions(document: vscode.TextDocument, name: string): Mac
 export function winningDefinitions(document: vscode.TextDocument): Map<string, MacroDefinition> {
     const winners = new Map<string, MacroDefinition>();
 
-    for (const table of [documentDefinitions(document), definitions, builtinDefinitions]) {
+    for (const table of [documentDefinitions(document), definitions]) {
         for (const [name, list] of table) {
             if (!winners.has(name)) {
                 winners.set(name, list[0]);
