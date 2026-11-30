@@ -24,6 +24,11 @@ async function reloadConfiguredMacros(): Promise<void> {
             configuredSourcePaths(),
             workspacePath
         );
+
+        if (failures === undefined) {
+            return;
+        }
+
         if (failures.length > 0) {
             console.warn('Macro source failures:\n' + failures.join('\n'));
             void vscode.window.showWarningMessage(
