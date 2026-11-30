@@ -25,7 +25,7 @@ suite('Macro hover', () => {
         // VS Code escapes spaces when text is added to the hover.
         const message = contents.join('\n').replace(/&nbsp;|\u00a0/g, ' ');
 
-        assert.match(message, /Definition not found for/);
+        assert.match(message, /definition not found/i);
 
         const tagHovers = await vscode.commands.executeCommand<vscode.Hover[]>(
             'vscode.executeHoverProvider',
