@@ -3,7 +3,11 @@
     "macros.override",
     "macros.demo"
   ],
+  "rpmSpec.systemMacros": false,
+  "editor.wordBasedSuggestions": "off",
+  "editor.minimap.enabled": false,
   "files.associations": {
     "macros.*": "rpm-macros"
-  }
+  },
+  "rpmSpec.hover.showNotFound": true
 }

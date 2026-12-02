@@ -1,0 +1,3 @@
+# Automatically discovered in the workspace; not listed in macroSources.
+# Discovered files require RPM Spec: Reload Macros after editing.
+%workspace_note Found without configuration

@@ -1,2 +1,2 @@
+# First configured source wins over macros.demo.
 %demo Hello from the override file
-%override_only Only defined in the override file
