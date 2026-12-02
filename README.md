@@ -15,12 +15,13 @@ The root `.vscode/` configures development/debugging. `examples/.vscode/settings
 ## What works
 
 - .spec and macro file syntax highlighting
-- Hover on `%{name}` and `%{?name}` showing the loaded macro body, source file, and line
-- Go to Definition for those references
+- Hover on `%name`, `%{name}`, `%{?name}`, and conditional references, showing definitions, source locations, and expanded values
+- Go to Definition for those references, including multiple matching definitions
+- Multiline and parameterized definitions, built-in RPM macros, and local spec definitions (including unsaved edits) in hover and navigation
 - Basic macro-name completion inside `%{...}` and `%{?...}`, including partial names and closing-brace handling
 - Multiple explicitly configured macro files, with absolute or workspace-relative paths
 - Loading at activation, manual reload, and automatic reload when the source setting changes
-- Skipping inaccessible sources while loading the remaining files; an empty result clears the previous definitions
+- Skipping inaccessible sources while loading the remaining files
 
 ## Source settings
 
@@ -35,17 +36,24 @@ The demo workspace already contains:
 }
 ```
 
-Relative paths use the open workspace folder (or first folder in multi-root workspaces). In the Development Host this is `examples/`. Absolute paths also work without a workspace.
+Entries can be files, directories containing `macros.*`, or filename wildcards such as `/etc/rpm/macros.*`. Paths support `~`, `${workspaceFolder}`, `${userHome}`, and `${env:NAME}`. Relative paths use the applicable workspace folder, including in multi-root workspaces. In the Development Host this is `examples/`. Absolute paths also work without a workspace.
 
-Earlier files have higher priority. Within a file, the last definition of a name wins. The parser currently supports only simple one-line definitions such as:
+Earlier files have higher priority. Within a file, the last definition of a name wins.
 
-```spec
-%custom_dir /opt/demo
-```
+Workspace `.rpmmacros` and `macros.*` files and standard system RPM macro files are discovered automatically. Configured sources come first; `rpmSpec.workspaceFirst` controls workspace versus system priority, and `rpmSpec.systemMacros` enables system loading (unavailable on Windows). Both default to `true`. In untrusted workspaces, workspace-configured source paths are ignored in favor of User settings.
 
 To change the list through the Settings UI, use the **Workspace** tab in the Development Host and search for `rpmSpec.macroSources`. The demo sets this value in the workspace `settings.json`, so it overrides the User value unless that workspace entry is removed.
 
-Saving a macro file does **not** reload it automatically. Run **RPM Spec: Reload Macros** from the Command Palette. Source-setting changes reload automatically. Success appears briefly in the status bar; failures show a warning with details in the debugging window's Debug Console.
+Run **RPM Spec: Reload Macros** from the Command Palette. Source-setting changes and edits to existing configured source files reload automatically; discovered files and file creation/deletion are not watched. Success appears briefly in the status bar; failures show a warning. Use **RPM Spec: Show Log** for details.
+
+`rpmSpec.hover.enabled` and `rpmSpec.hover.showNotFound` control hover and unknown-macro messages; both default to `true`. Expansion is partial: parameterized macros, shell commands, and expressions are not evaluated. Bundled built-in values are typical values and may differ from your system.
+
+## Checks
+
+- `npm run compile` — compile TypeScript.
+- `npm run lint` — lint source files.
+- `npm run compile && npm run test:unit` — run core unit tests.
+- `npm test` — compile, lint, and run tests in VS Code.
 
 ## Where code belongs
 
@@ -65,34 +73,16 @@ Core does not import `vscode`.
 
 ### Must haves
 
-- Extend parsing beyond simple `%name body`
-  - multi-line definitions using `\`
-  -  macros with parameters like `%greet() Hello %1`
-  - we should ask sponsors for some sample .spec and macro files as examples of what would like to see work
-- Support additional macro-reference forms in hover and navigation
-  e.g., `%demo`, `%{?demo:text}`, and `%{!?demo:text}`
 - UC1: Review highlighting coverage and extend grammars to cover missing constructs. Also add relevant test files.
   - [Official RPM spec docs](https://rpm.org/docs/latest/manual/spec.html)
   - [RPM's parser](https://github.com/rpm-software-management/rpm/blob/master/build/parseSpec.cc)
   - [Vim's RPM spec highlighting](https://github.com/vim/vim/blob/master/runtime/syntax/spec.vim)
   - can also check other RPM spec extension implementations
-- UC2: unknown macro hover "definition not found" message
 - UC3: context-aware section/tag/directive completion
 - UC4: indicate invalid/inaccessible paths in the Settings UI
-- UC5: source discovery and ordering for workspace files, project-specific files, system RPM directories, and custom paths. Currently every source is an explicitly listed file; directories and glob patterns are not supported.
-- how to handle overlapping reloads? -> Ensure the latest reload request wins; discard older results and notifications
-  - e.g.,  
-    A starts  
-    B starts → A is now outdated  
-    A finishes → discard A’s result  
-    B finishes → publish B’s result  
 
 ### Nice to haves
-- probably should add some tests
-- path expansion (tilde, workspace folder, env variable expansion)
-- trigger reload when any macro source files change
-- Hover and navigation should show all possible definitions if more than one
-- multi-root workspaces
+
+- reload on changes to discovered macro files and on source file creation/deletion
 - analyze macro definitions in the open spec file
-  - include local `%define`/`%global` declarations in hover, navigation, and completion, including unsaved edits
-  - how to handle definitions inside conditional blocks? probably just show all
+  - include local `%define`/`%global` declarations in completion, including unsaved edits
