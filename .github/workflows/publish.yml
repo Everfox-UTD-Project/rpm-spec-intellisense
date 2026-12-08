@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+  id-token: write # Required for Visual Studio Marketplace Trusted Publishing (OIDC)
 
 jobs:
   publish:
@@ -29,6 +29,9 @@ jobs:
 
       - name: Compile / Build extension
         run: npm run compile
+
+      - name: Remove host /usr/lib/rpm/macros for isolated tests
+        run: sudo rm -f /usr/lib/rpm/macros
 
       - name: Run tests
         run: xvfb-run -a npm test
