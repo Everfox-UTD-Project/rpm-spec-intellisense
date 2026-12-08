@@ -3,7 +3,7 @@
   "displayName": "RPM Spec IntelliSense",
   "description": "Syntax highlighting, macro hover, go to definition and completion for RPM spec and macro files",
   "version": "0.1.0",
-  "publisher": "everfox",
+  "publisher": "rpm-spec-intellisense",
   "license": "UTD",
   "repository": {
     "type": "git",
