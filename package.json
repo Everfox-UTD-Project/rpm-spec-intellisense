@@ -3,8 +3,8 @@
   "displayName": "RPM Spec IntelliSense",
   "description": "Syntax highlighting, macro hover, go to definition and completion for RPM spec and macro files",
   "version": "0.1.0",
-  "publisher": "NEEDED",
-  "license": "NEEDED",
+  "publisher": "everfox",
+  "license": "UTD",
   "repository": {
     "type": "git",
     "url": "https://github.com/Everfox-UTD-Project/rpm-spec-intellisense.git"
@@ -43,15 +43,27 @@
     "languages": [
       {
         "id": "rpm-spec",
-        "aliases": ["RPM Spec"],
-        "extensions": [".spec"],
+        "aliases": [
+          "RPM Spec"
+        ],
+        "extensions": [
+          ".spec"
+        ],
         "configuration": "./syntaxes/language-configuration.json"
       },
       {
         "id": "rpm-macros",
-        "aliases": ["RPM Macros"],
-        "filenames": [".rpmmacros", "macros"],
-        "filenamePatterns": ["**/macros.d/*", "**/rpm/macros.*"],
+        "aliases": [
+          "RPM Macros"
+        ],
+        "filenames": [
+          ".rpmmacros",
+          "macros"
+        ],
+        "filenamePatterns": [
+          "**/macros.d/*",
+          "**/rpm/macros.*"
+        ],
         "configuration": "./syntaxes/language-configuration.json"
       }
     ],
@@ -117,16 +129,16 @@
     "package": "vsce package"
   },
   "devDependencies": {
-    "@types/vscode": "^1.140.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "@vscode/vsce": "^3.0.0",
-    "mocha": "^11.8.0",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
-    "typescript": "^6.0.3",
+    "@types/vscode": "^1.140.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.5.0",
+    "mocha": "^11.8.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1",
     "vscode-tmgrammar-test": "^0.1.3"
   },
   "overrides": {
