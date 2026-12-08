@@ -46,4 +46,4 @@ jobs:
           path: extension.vsix
 
       - name: Publish to Visual Studio Marketplace (Trusted Publishing)
-        run: npx @vscode/vsce publish --packagePath extension.vsix
+        run: npx @vscode/vsce publish --packagePath extension.vsix --oidc
